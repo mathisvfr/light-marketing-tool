@@ -12,7 +12,7 @@ import StatusStrip from '../components/shared/StatusStrip';
 import StickyFooter from '../components/shared/StickyFooter';
 import FormMessage from '../components/shared/FormMessage';
 import ConfirmDialog from '../components/shared/ConfirmDialog';
-import { api } from '../lib/api';
+import { api, GENERATE_TIMEOUT_MS } from '../lib/api';
 import ImageSection from '../components/shared/ImageSection';
 import '../components/shared/status-strip.css';
 import '../components/shared/toast.css';
@@ -492,6 +492,7 @@ export default function VacaturePlaatsen() {
 
       const generated = await api(`/drafts/${targetDraftId}/generate`, {
         method: 'POST',
+        timeoutMs: GENERATE_TIMEOUT_MS,
         body: JSON.stringify({ formData: generationForm }),
       });
 

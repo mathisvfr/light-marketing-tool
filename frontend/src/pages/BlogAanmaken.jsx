@@ -5,7 +5,7 @@ import { useAuth } from '../hooks/useAuth';
 import { useAutosaveDraft, formatSavedAt } from '../hooks/useAutosaveDraft';
 import useImagePath from '../hooks/useImagePath';
 import useCriticus from '../hooks/useCriticus';
-import { api } from '../lib/api';
+import { api, GENERATE_TIMEOUT_MS } from '../lib/api';
 import GenerationProgress from '../components/shared/GenerationProgress';
 import StatusStrip from '../components/shared/StatusStrip';
 import StickyFooter from '../components/shared/StickyFooter';
@@ -208,6 +208,7 @@ export default function BlogAanmaken() {
 
       const generated = await api(`/drafts/${targetDraftId}/generate`, {
         method: 'POST',
+        timeoutMs: GENERATE_TIMEOUT_MS,
         body: JSON.stringify({ formData: form }),
       });
 

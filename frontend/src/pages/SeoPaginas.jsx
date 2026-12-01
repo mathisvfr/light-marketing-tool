@@ -11,7 +11,7 @@ import '@/components/shared/card.css';
 import '@/components/shared/status-strip.css';
 import '@/components/shared/modal.css';
 import { useAuth } from '../hooks/useAuth';
-import { api } from '../lib/api';
+import { api, GENERATE_TIMEOUT_MS } from '../lib/api';
 
 // Utility-class helper — vervangt cn(...) uit @/lib/utils.
 function cx(...parts) {
@@ -208,7 +208,7 @@ export default function SeoPaginas() {
         setPageId(targetId);
       }
 
-      const generated = await api(`/seo/${targetId}/generate`, { method: 'POST' });
+      const generated = await api(`/seo/${targetId}/generate`, { method: 'POST', timeoutMs: GENERATE_TIMEOUT_MS });
       const page = generated?.page;
 
       setContent({

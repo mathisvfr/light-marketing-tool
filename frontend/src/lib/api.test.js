@@ -88,4 +88,26 @@ describe('api()', () => {
     // Timeout should NOT trigger a retry
     expect(mockFetch).toHaveBeenCalledOnce();
   });
+
+  it('honours a per-call timeoutMs and does not pass it to fetch', async () => {
+    vi.useFakeTimers();
+    try {
+      mockFetch.mockImplementationOnce((_url, opts) => new Promise((_resolve, reject) => {
+        opts.signal.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')));
+      }));
+
+      const pending = api('/drafts/1/generate', { method: 'POST', timeoutMs: 120_000 });
+      const assertion = expect(pending).rejects.toThrow('De server reageert niet');
+
+      // Na 30s (de standaard) mag een generate-call nog niet afgebroken zijn.
+      await vi.advanceTimersByTimeAsync(30_000);
+      expect(mockFetch.mock.calls[0][1].signal.aborted).toBe(false);
+      expect(mockFetch.mock.calls[0][1].timeoutMs).toBeUndefined();
+
+      await vi.advanceTimersByTimeAsync(90_000);
+      await assertion;
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

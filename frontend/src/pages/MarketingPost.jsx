@@ -5,7 +5,7 @@ import { useAuth } from '../hooks/useAuth';
 import { useAutosaveDraft, formatSavedAt } from '../hooks/useAutosaveDraft';
 import useImagePath from '../hooks/useImagePath';
 import useCriticus from '../hooks/useCriticus';
-import { api } from '../lib/api';
+import { api, GENERATE_TIMEOUT_MS } from '../lib/api';
 import ImageSection from '../components/shared/ImageSection';
 import PlatformPreview from '../components/shared/PlatformPreview';
 import GenerationProgress from '../components/shared/GenerationProgress';
@@ -291,6 +291,7 @@ export default function MarketingPost() {
 
       const generated = await api(`/drafts/${targetDraftId}/generate`, {
         method: 'POST',
+        timeoutMs: GENERATE_TIMEOUT_MS,
         body: JSON.stringify(generateBody),
       });
 

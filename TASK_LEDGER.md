@@ -9,7 +9,9 @@ Statuses: `todo` | `in-progress` | `blocked` | `done` | `abandoned`.
 
 When a task closes, update its row rather than deleting it — the history is
 useful for the next agent picking up work. Move fully-completed rows below the
-`## Archive` line once they're older than a week.
+`| 17 | Blog genereren 'geen reactie': frontend-timeout 30s te kort voor AI-generatie | `main` | done (2026-12-01) | `frontend/src/lib/api.js`, `frontend/src/lib/api.test.js`, `frontend/src/pages/BlogAanmaken.jsx`, `frontend/src/pages/MarketingPost.jsx`, `frontend/src/pages/VacaturePlaatsen.jsx`, `frontend/src/pages/SeoPaginas.jsx` | claude (this session) | Backend logt 0 fouten sinds 17-11; generate-calls kregen standaard 30s abort. Nu 120s via timeoutMs. Vitest 9/9, lint + build groen. Nog niet gecommit/gedeployed. |
+
+## Archive` line once they're older than a week.
 
 ## Active
 

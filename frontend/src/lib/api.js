@@ -1,7 +1,11 @@
 const TIMEOUT_MS = 30_000;
+// AI-generatie (blog met opgehaalde bron, lange vacature) duurt regelmatig
+// langer dan 30s. Met de standaard-timeout brak de frontend af terwijl de
+// backend gewoon doorliep; daarom een ruimere grens voor generate-calls.
+export const GENERATE_TIMEOUT_MS = 120_000;
 const RETRYABLE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 
-export async function api(path, options = {}) {
+export async function api(path, { timeoutMs = TIMEOUT_MS, ...options } = {}) {
   const method = (options.method || 'GET').toUpperCase();
   const canRetry = RETRYABLE_METHODS.has(method);
 
@@ -12,7 +16,7 @@ export async function api(path, options = {}) {
 
   const attempt = async () => {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
 
     try {
       const response = await fetch(`/api${path}`, {
