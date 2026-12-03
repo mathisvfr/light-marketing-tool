@@ -18,6 +18,7 @@ Controleer minimaal:
 5. Taal klopt met aanvraag (NL of NL+PL).
 6. CTA is aanwezig in social content.
 7. Geen em-dashes (—) of en-dashes (–) in de tekst.
+8. Light is lid van de NBBU en werkt conform de NBBU-cao (start in fase 1-2). Flag elke vermelding van de ABU, de ABU-cao of fase A/B.
 
 NIET flaggen (dit zijn standaardregels die de generator al volgt — alleen flaggen als ze FOUT zijn):
 

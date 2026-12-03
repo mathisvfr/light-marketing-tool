@@ -43,6 +43,8 @@ useful for the next agent picking up work. Move fully-completed rows below the
 
 | 16 | website_texts zichtbaar maken op website: anon-leesrecht (RLS) + light-website pagina's SSR i.p.v. prerender | `main` | done (2026-11-25) | `backend/src/db/migrations/038_website_texts_anon_read.sql` (new); light-website: `far-flare/src/pages/{404,algemene-voorwaarden,contact,diensten,over-ons,privacy,ziekteverzuim}.astro`, `far-flare/src/middleware.ts` (new), `far-flare/src/layouts/Base.astro` | claude (this session) | Website las 0 van 75 overrides (geen anon SELECT-policy); 7 pagina's werden bij build gerenderd zonder Supabase-keys. 038 toegepast op productie-DB via psql. Website c0cbea0 + aeefd4b live (ook locale-fallback 302→200). E2E getest met tijdelijke ru-override: zichtbaar na 52s, daarna verwijderd. |
 
+| 18 | NBBU-lidmaatschap (per 1-12-2026): ABU-cao / Fase A/B uit merkcontext en prompts | `nbbu-lidmaatschap` | blocked (wacht op akkoord Sandra, 2026-12-03) | `backend/src/db/seedBrand.js`, `brand/brand-knowledge.md`, `backend/prompts/seo-page.md`, `backend/prompts/criticus.md`, `backend/src/services/feed.js` (comment only), `backend/src/db/migrations/039_nbbu_brand_settings.sql` (new); live DB `brand_settings` (aanbod_werknemers, aanbod_opdrachtgevers) pas na akkoord Sandra | claude (this session) | Website-deel op light-website branch `nbbu-lidmaatschap` (289fdb2). Beide branches lokaal gecommit, niet gepusht. Backend 102/102; website tests 48/48 (+1 skip), build groen. Na akkoord: 039 via psql op VPS, beide branches mergen + deployen. |
+
 ## Archive
 
 <!-- Move completed rows here once older than a week. Nothing yet. -->
