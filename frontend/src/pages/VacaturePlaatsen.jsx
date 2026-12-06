@@ -814,6 +814,7 @@ export default function VacaturePlaatsen() {
             suggestions={unsplashSuggestions}
             searchTerms={effectiveSearchTerms}
             disabled={isBusy}
+            hideInUseVacatureImages
           />
           <small className="vacature-image-hint">Leeg = wij genereren automatisch bij "Concept genereren".</small>
         </section>

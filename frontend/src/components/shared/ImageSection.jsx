@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../lib/api';
+import { imageKey, makeImageKeySet } from '../../lib/imageKey';
 import './ImageSection.css';
 
 const UNSPLASH_APP = 'light_marketing_tool';
@@ -24,7 +25,9 @@ const STANDARD_FILTERS = [
  *  - searchTerms      AI-suggested search terms (string[])
  *  - disabled         true during generation / save
  */
-export default function ImageSection({ imagePath, onSelect, suggestions, searchTerms, disabled }) {
+// hideInUseVacatureImages: verberg foto's die al bij een online vacature staan
+// (alleen bij Vacature plaatsen; blog en marketingpost tonen alles).
+export default function ImageSection({ imagePath, onSelect, suggestions, searchTerms, disabled, hideInUseVacatureImages = false }) {
   const [modalOpen, setModalOpen] = useState(false);
   const [selectedAttribution, setSelectedAttribution] = useState(null);
 
@@ -70,6 +73,7 @@ export default function ImageSection({ imagePath, onSelect, suggestions, searchT
           suggestions={suggestions}
           searchTerms={searchTerms}
           disabled={disabled}
+          hideInUseVacatureImages={hideInUseVacatureImages}
         />
       ) : null}
     </div>
@@ -80,7 +84,7 @@ export default function ImageSection({ imagePath, onSelect, suggestions, searchT
    Modal picker
    ═══════════════════════════════════════════════════════════════════════════ */
 
-function ImagePickerModal({ onSelect, onClose, suggestions, searchTerms, disabled }) {
+function ImagePickerModal({ onSelect, onClose, suggestions, searchTerms, disabled, hideInUseVacatureImages }) {
   const queryClient = useQueryClient();
   const fileInputRef = useRef(null);
   const debounceRef = useRef(null);
@@ -102,8 +106,20 @@ function ImagePickerModal({ onSelect, onClose, suggestions, searchTerms, disable
   const [isSearching, setIsSearching] = useState(false);
   const [localError, setLocalError] = useState('');
 
+  // Foto's die al bij een online vacature staan (alleen opgehaald als de
+  // aanroeper erom vraagt).
+  const inUseQuery = useQuery({
+    queryKey: ['media-in-use-vacatures'],
+    queryFn: () => api('/media/in-use-vacatures'),
+    enabled: hideInUseVacatureImages,
+    staleTime: 60 * 1000,
+  });
+  const inUseKeys = hideInUseVacatureImages ? makeImageKeySet(inUseQuery.data?.paths) : null;
+  const isAvailable = (path) => !inUseKeys || !inUseKeys.has(imageKey(path));
+
   // Use pre-fetched suggestions until the user searches
   const displayResults = unsplashResults.length > 0 ? unsplashResults : (suggestions || []);
+  const visibleResults = displayResults.filter((photo) => isAvailable(photo.urls?.regular || photo.urls?.small));
 
   // Secondary panels
   const [openPanel, setOpenPanel] = useState(null);
@@ -116,6 +132,7 @@ function ImagePickerModal({ onSelect, onClose, suggestions, searchTerms, disable
     queryFn: () => api('/media?favorites=true'),
     enabled: openPanel === 'favorites',
   });
+  const visibleFavorites = (favoritesQuery.data?.items || []).filter((item) => isAvailable(item.path));
 
   async function translateAndSearch(query, page = 1) {
     if (!query.trim()) return;
@@ -220,6 +237,7 @@ function ImagePickerModal({ onSelect, onClose, suggestions, searchTerms, disable
     },
     enabled: openPanel === 'library',
   });
+  const visibleLibrary = (libraryQuery.data?.items || []).filter((item) => isAvailable(item.path));
 
   function handleLibrarySelect(item) {
     const attr = item.source === 'unsplash' && item.unsplash_photographer
@@ -292,6 +310,9 @@ function ImagePickerModal({ onSelect, onClose, suggestions, searchTerms, disable
         </div>
 
         {localError ? <p className="is-error">{localError}</p> : null}
+        {hideInUseVacatureImages ? (
+          <p className="is-hint">Foto&apos;s die al bij een online vacature staan, worden hier niet getoond.</p>
+        ) : null}
 
         <div className="is-modal-body">
           {/* Favorites tab */}
@@ -308,11 +329,11 @@ function ImagePickerModal({ onSelect, onClose, suggestions, searchTerms, disable
                 <div className="is-favorites-panel">
                   {favoritesQuery.isLoading ? (
                     <p className="is-loading">Laden...</p>
-                  ) : (favoritesQuery.data?.items || []).length === 0 ? (
+                  ) : visibleFavorites.length === 0 ? (
                     <p className="is-empty">Nog geen favorieten. Klik op het sterretje bij een afbeelding om deze toe te voegen.</p>
                   ) : (
                     <div className="is-lib-grid">
-                      {(favoritesQuery.data?.items || []).map((item) => (
+                      {visibleFavorites.map((item) => (
                         <div key={item.id} className="is-suggestion-wrap">
                           <button type="button" className="is-suggestion" onClick={() => handleLibrarySelect(item)} disabled={isBusy}>
                             <img src={item.path} alt={item.alt_text || item.filename} loading="lazy" />
@@ -336,11 +357,11 @@ function ImagePickerModal({ onSelect, onClose, suggestions, searchTerms, disable
           ) : null}
 
           {/* Unsplash suggestions */}
-          {unsplashAvailable && displayResults.length > 0 ? (
+          {unsplashAvailable && visibleResults.length > 0 ? (
             <div className="is-suggestions">
               <p className="is-suggestions-label">Suggesties op basis van je content</p>
               <div className="is-suggestions-grid">
-                {displayResults.map((photo) => (
+                {visibleResults.map((photo) => (
                   <div key={photo.id} className="is-suggestion-wrap">
                     <button type="button" className="is-suggestion" onClick={() => handleUnsplashSelect(photo)} disabled={isBusy}>
                       <img src={photo.urls.small} alt={photo.alt_description || ''} loading="lazy" />
@@ -449,11 +470,11 @@ function ImagePickerModal({ onSelect, onClose, suggestions, searchTerms, disable
               <input type="search" className="is-search" placeholder="Zoeken in bibliotheek..." value={librarySearch} onChange={(e) => setLibrarySearch(e.target.value)} />
               {libraryQuery.isLoading ? (
                 <p className="is-loading">Laden...</p>
-              ) : (libraryQuery.data?.items || []).length === 0 ? (
+              ) : visibleLibrary.length === 0 ? (
                 <p className="is-empty">Geen afbeeldingen in de bibliotheek.</p>
               ) : (
                 <div className="is-lib-grid">
-                  {(libraryQuery.data?.items || []).map((item) => (
+                  {visibleLibrary.map((item) => (
                     <div key={item.id} className="is-suggestion-wrap">
                       <button type="button" className="is-suggestion" onClick={() => handleLibrarySelect(item)} disabled={isBusy}>
                         <img src={item.path} alt={item.alt_text || item.filename} loading="lazy" />

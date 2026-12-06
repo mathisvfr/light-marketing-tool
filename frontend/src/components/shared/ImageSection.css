@@ -428,6 +428,14 @@
 }
 
 .is-loading,
+.is-hint {
+  margin: 0;
+  padding: 8px 14px;
+  color: var(--grey-500);
+  font-size: 0.8rem;
+  border-bottom: 1px solid var(--grey-200, #e5e7eb);
+}
+
 .is-empty {
   padding: 16px;
   text-align: center;
