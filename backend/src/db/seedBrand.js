@@ -29,8 +29,8 @@ const BRAND_SETTINGS = {
 
   aanbod_werknemers: [
     'Werk in productie, logistiek en schoonmaak in de regio Rotterdam, met de',
-    'pluimvee-/voedingsindustrie als kern. Eerlijk loon conform ABU CAO',
-    '(Fase A/B), één vast aanspreekpunt voor contract, salaris, reiskosten en',
+    'pluimvee-/voedingsindustrie als kern. Eerlijk loon conform de NBBU-cao,',
+    'één vast aanspreekpunt voor contract, salaris, reiskosten en',
     'loonstroken. Voor flexwerkers/arbeidsmigranten: huisvesting (woningen) en',
     'vervoer naar werklocaties geregeld. Persoonlijke begeleiding, korte lijnen',
     'en ruimte om door te groeien via scholing en begeleiding.',
@@ -43,7 +43,8 @@ const BRAND_SETTINGS = {
     'binnenuit. Snelheid en flexibiliteit zonder callcenters: direct contact',
     'met een vaste consultant die uw bedrijf kent. Focus op continuïteit, want',
     'elke lege plek in de ploegendienst kost direct geld. Aanvullend office',
-    'support en HRM-advies. SNA-gecertificeerd. ABU CAO, betaaltermijn 14 dagen.',
+    'support en HRM-advies. SNA-gecertificeerd. Lid van de NBBU, werkt conform',
+    'de NBBU-cao. Betaaltermijn 14 dagen.',
   ].join(' '),
 
   doelgroep_werknemers: [

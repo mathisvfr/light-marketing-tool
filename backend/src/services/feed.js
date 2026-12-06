@@ -78,7 +78,7 @@ function deriveStartdatum(formData) {
 /**
  * Derive an einddatum for "Bepaalde tijd" contracts when missing.
  * Werk.nl requires einddatum for temporary contracts. Default: 6 months
- * from startdatum (standard uitzend Fase A duration).
+ * from startdatum.
  */
 function deriveEinddatum(formData, startdatum) {
   const explicit = pickFirst(formData.einddatum);

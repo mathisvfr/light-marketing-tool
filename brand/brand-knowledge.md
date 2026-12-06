@@ -65,7 +65,8 @@ Autoritair, overheersend, dwingend, wantrouwend, onbetrouwbaar.
 - **Werk:** fulltime productiewerk in Food en Non-food, logistiek, schoonmaakwerkzaamheden van productiehallen.
 - **Begeleiding:** persoonlijke benadering, korte communicatielijnen, vaste contactpersoon.
 - **Opleiding:** meestal ongeschoold werk. CV, rijbewijs en certificaten altijd welkom, niet vereist.
-- **Contractperspectief:** start op uitzendbasis Fase A, gevolgd door Fase B (overeenkomst bepaalde tijd).
+- **Contractperspectief:** start op uitzendbasis in fase 1-2 van de NBBU-cao.
+- **Cao:** Light is sinds 1 december 2026 lid van de NBBU en werkt conform de NBBU-cao. Noem nooit de ABU, de ABU-cao of Fase A/B.
 - **Salaris (als bedrag ontbreekt):** "Conform CAO" — verzin nooit een bedrag.
 
 ### Huisvesting — HARD BELEID
@@ -81,6 +82,7 @@ Mag standaard benoemd worden (ja).
 - **Diensten:** recruitment, optimale invulling van tijdelijke of langdurige vacatures, en administratieve diensten.
 - Snel schakelen met vaste contactpersoon.
 - Praktische kennis van werkvloeren in productie, logistiek en schoonmaak.
+- Lid van de NBBU (sinds 1 december 2026), werkt conform de NBBU-cao: nieuwe medewerkers starten in fase 1-2 en zijn dan flexibel inzetbaar. Algemene Voorwaarden van de NBBU.
 
 ### Claims die VERMEDEN moeten worden
 - Absolute beloftes.
@@ -88,7 +90,6 @@ Mag standaard benoemd worden (ja).
 
 ### Claims die nog NIET bevestigd zijn (niet gebruiken)
 De volgende punten zijn gevraagd maar niet met ja/nee beantwoord — niet noemen totdat bevestigd:
-- ABU-cao verwijzing
 - Betaaltermijn 14 dagen
 - Volledige ontzorging van werving t/m administratie
 
