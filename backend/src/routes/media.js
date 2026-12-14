@@ -79,6 +79,29 @@ router.get('/', async (req, res, next) => {
   }
 });
 
+// GET /api/media/in-use-vacatures — afbeeldingen die al bij een online
+// vacature (status 'actief') staan. De fotokiezer bij "Vacature plaatsen"
+// verbergt deze, zodat twee online vacatures niet dezelfde foto krijgen.
+router.get('/in-use-vacatures', async (req, res, next) => {
+  try {
+    const { data, error } = await supabase
+      .from('drafts')
+      .select('id, image_path')
+      .eq('type', 'vacature')
+      .eq('status', 'actief')
+      .not('image_path', 'is', null);
+
+    if (error) throw error;
+
+    const paths = Array.from(new Set(
+      (data || []).map((row) => row.image_path).filter(Boolean),
+    ));
+    return res.json({ paths });
+  } catch (err) {
+    return next(err);
+  }
+});
+
 // POST /api/media/upload — eigen foto uploaden (allen)
 router.post('/upload', requireWriteRole, async (req, res, next) => {
   try {

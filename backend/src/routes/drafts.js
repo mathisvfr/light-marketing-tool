@@ -240,7 +240,7 @@ router.get('/', async (req, res, next) => {
     let query = supabase
       .from('drafts')
       .select(
-        'id, type, status, form_data, created_by, created_at, updated_at, creator:users!drafts_created_by_fkey(id, name, email)'
+        'id, type, status, form_data, blog_titel, created_by, created_at, updated_at, creator:users!drafts_created_by_fkey(id, name, email)'
       )
       .order('created_at', { ascending: false })
       .limit(500);
@@ -276,7 +276,7 @@ router.get('/', async (req, res, next) => {
       id: item.id,
       type: item.type,
       status: item.status,
-      title: getDraftTitle(item.form_data),
+      title: item.blog_titel || getDraftTitle(item.form_data),
       channels: Array.isArray(item.form_data?.kanalen) ? item.form_data.kanalen : [],
       createdAt: item.created_at,
       updatedAt: item.updated_at,
@@ -963,7 +963,7 @@ router.put('/:id', async (req, res, next) => {
 
     const { data: draft, error: draftError } = await supabase
       .from('drafts')
-      .select('id, created_by, status, translations')
+      .select('id, created_by, status, translations, form_data')
       .eq('id', draftId)
       .maybeSingle();
 
@@ -1008,6 +1008,12 @@ router.put('/:id', async (req, res, next) => {
     if (hasCriticusVerdict) {
       payload.criticus_passed = req.body.criticus_passed;
       payload.criticus_notes = req.body?.criticus_notes || null;
+    }
+    // Blog-lead en -teaser staan in form_data. Samenvoegen, niet vervangen:
+    // slug, auteur e.d. worden door de server gezet en moeten blijven staan.
+    const incomingForm = req.body?.form_data;
+    if (incomingForm && typeof incomingForm === 'object' && !Array.isArray(incomingForm)) {
+      payload.form_data = { ...(draft.form_data || {}), ...incomingForm };
     }
 
     const { data: updatedDraft, error: updateError } = await supabase

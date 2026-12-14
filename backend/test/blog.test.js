@@ -166,3 +166,47 @@ test('8. blog drafts appear in content queue', async () => {
   const blogDrafts = body.drafts.filter((d) => d.type === 'blog');
   assert.ok(blogDrafts.length > 0, 'should have at least one blog draft in queue');
 });
+
+// --- Lead + teaser opslaan (feedback Sandra 14-12) ---
+
+test('9. PUT saves edited lead and teaser without wiping other form_data', async () => {
+  const before = (await (await client.request(`/api/drafts/${BLOG_DRAFT_ID}`)).json()).draft;
+
+  const res = await client.request(`/api/drafts/${BLOG_DRAFT_ID}`, {
+    method: 'PUT',
+    body: {
+      blog_titel: 'Aangepaste titel',
+      blog_html: '<p>Aangepast.</p>',
+      form_data: { lead: 'Nieuwe lead.', teaser: 'Nieuwe teaser.' },
+    },
+  });
+  assert.equal(res.status, 200);
+
+  const after = (await (await client.request(`/api/drafts/${BLOG_DRAFT_ID}`)).json()).draft;
+  assert.equal(after.blog_titel, 'Aangepaste titel');
+  assert.equal(after.form_data.lead, 'Nieuwe lead.');
+  assert.equal(after.form_data.teaser, 'Nieuwe teaser.');
+  assert.equal(after.form_data.slug, before.form_data.slug, 'slug must survive a save');
+  assert.equal(after.form_data.onderwerp, before.form_data.onderwerp);
+});
+
+test('10. PUT without form_data leaves lead and teaser untouched', async () => {
+  const before = (await (await client.request(`/api/drafts/${BLOG_DRAFT_ID}`)).json()).draft;
+  const res = await client.request(`/api/drafts/${BLOG_DRAFT_ID}`, {
+    method: 'PUT',
+    body: { blog_titel: 'Titel', blog_html: '<p>x</p>' },
+  });
+  assert.equal(res.status, 200);
+  const after = (await (await client.request(`/api/drafts/${BLOG_DRAFT_ID}`)).json()).draft;
+  assert.deepEqual(after.form_data, before.form_data);
+});
+
+test('11. queue shows the blog title instead of the onderwerp', async () => {
+  const queue = await (await client.request('/api/drafts')).json();
+  const item = queue.drafts.find((d) => d.id === BLOG_DRAFT_ID);
+  assert.equal(item.title, 'Titel');
+
+  // Nog niet gegenereerd: geen blogtitel, dus het onderwerp blijft zichtbaar.
+  const fresh = queue.drafts.find((d) => d.type === 'blog' && d.id !== BLOG_DRAFT_ID);
+  assert.equal(fresh.title, 'Nieuw blog');
+});
