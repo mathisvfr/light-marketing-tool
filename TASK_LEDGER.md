@@ -47,6 +47,8 @@ useful for the next agent picking up work. Move fully-completed rows below the
 
 | 19 | Feedback Sandra 06-12: foto's van online vacatures verbergen in picker; sector op website (functiecategorie); Werk.nl/Jobsonline startdatum-fouten | `sandra-feedback-1206` | done (niet gedeployed) | `backend/src/routes/media.js`, `backend/test/media-in-use.test.js` (new), `frontend/src/components/shared/ImageSection.jsx`, `frontend/src/lib/imageKey.js` (new), `frontend/src/lib/imageKey.test.js` (new), `frontend/src/pages/VacaturePlaatsen.jsx` (prop only); light-website: `far-flare/src/lib/vacatures.ts` | claude (this session) | Tool 080cae2 (branch sandra-feedback-1206), website b693282 (branch sector-functiecategorie). Backend 104/104, lint + build groen; vitest kapot op baseline ("failed to find the runner"). Werk.nl/Jobsonline: Jobit vult zijn start_date/end_date niet uit onze Startdatum/Einddatum (veldkoppeling in Jobit, niet in onze code). |
 
+| 20 | Feedback Sandra 14-12: lead + teaser van blog worden niet opgeslagen; wachtrij/dashboard tonen blogtitel i.p.v. onderwerp | `sandra-feedback-1206` | done (2026-12-14) | `backend/src/routes/drafts.js`, `backend/src/routes/dashboard.js`, `backend/test/blog.test.js`, `frontend/src/pages/BlogAanmaken.jsx` | claude (this session) | PUT /drafts/:id negeerde `form_data`; voegt nu samen. Autosave stuurt alleen nog formuliervelden (geen verouderde lead/teaser). Backend 107/107, vitest 23/23, lint + build groen. |
+
 ## Archive
 
 <!-- Move completed rows here once older than a week. Nothing yet. -->

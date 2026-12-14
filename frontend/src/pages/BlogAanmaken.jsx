@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState, useEffect } from 'react';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { useAutosaveDraft, formatSavedAt } from '../hooks/useAutosaveDraft';
@@ -55,6 +55,7 @@ export default function BlogAanmaken() {
   const [formEdits, setFormEdits] = useState({});
   const [contentEdits, setContentEdits] = useState({});
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [isGenerating, setIsGenerating] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
@@ -91,7 +92,16 @@ export default function BlogAanmaken() {
   );
 
   const [imagePath, setImagePathOverride] = useImagePath(loadedDraft);
-  const autosave = useAutosaveDraft(draftId, form);
+  // Alleen de velden die de gebruiker in het formulier invult. De rest van
+  // form_data (lead, teaser, slug, ...) kan hier verouderd zijn en zou bij een
+  // autosave de nieuwere waarden in de database terugdraaien.
+  const formInputs = {
+    onderwerp: form.onderwerp,
+    categorie: form.categorie,
+    toon: form.toon,
+    bronnen: form.bronnen,
+  };
+  const autosave = useAutosaveDraft(draftId, formInputs);
   const {
     passed: criticusPassed,
     notes: criticusNotes,
@@ -150,7 +160,7 @@ export default function BlogAanmaken() {
           blog_titel: content.blog_titel,
           blog_html: content.blog_html,
           form_data: {
-            ...form,
+            ...formInputs,
             teaser: content.teaser,
             lead: content.lead,
           },
@@ -159,6 +169,12 @@ export default function BlogAanmaken() {
           criticus_notes: criticusNotes,
         }),
       }),
+    // Cache bijwerken, anders toont snel heropenen nog de oude versie.
+    onSuccess: (saved) => {
+      queryClient.setQueryData(['draft-detail-blog', effectiveDraftId], (old) =>
+        old?.draft ? { ...old, draft: { ...old.draft, ...saved?.draft } } : old
+      );
+    },
   });
 
   const submitForApprovalMutation = useMutation({

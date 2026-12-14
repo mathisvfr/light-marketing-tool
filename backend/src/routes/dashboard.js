@@ -140,14 +140,14 @@ router.get('/summary', async (req, res, next) => {
       ['owner', 'manager'].includes(req.user.role)
         ? supabase
             .from('drafts')
-            .select('id, type, status, created_at, form_data, created_by, creator:users!drafts_created_by_fkey(name)')
+            .select('id, type, status, created_at, form_data, blog_titel, created_by, creator:users!drafts_created_by_fkey(name)')
             .or(`status.eq.pending_approval,and(status.eq.draft,created_by.eq.${req.user.id})`)
             .order('created_at', { ascending: true })
             .limit(10)
         : req.user.role === 'recruiter'
         ? supabase
             .from('drafts')
-            .select('id, type, status, created_at, form_data, created_by, creator:users!drafts_created_by_fkey(name)')
+            .select('id, type, status, created_at, form_data, blog_titel, created_by, creator:users!drafts_created_by_fkey(name)')
             .eq('created_by', req.user.id)
             .eq('status', 'draft')
             .order('created_at', { ascending: true })
@@ -226,7 +226,7 @@ router.get('/summary', async (req, res, next) => {
       type: item.type,
       createdAt: item.created_at,
       status: item.status,
-      title: getDraftTitle(item.form_data),
+      title: item.blog_titel || getDraftTitle(item.form_data),
       creatorName: item.creator?.name || 'Onbekend',
     }));
 
@@ -238,7 +238,7 @@ router.get('/summary', async (req, res, next) => {
       // My recent drafts
       const { data: myDrafts } = await supabase
         .from('drafts')
-        .select('id, type, status, updated_at, form_data')
+        .select('id, type, status, updated_at, form_data, blog_titel')
         .eq('created_by', req.user.id)
         .order('updated_at', { ascending: false })
         .limit(5);
@@ -246,7 +246,7 @@ router.get('/summary', async (req, res, next) => {
       roleExtras.myRecentDrafts = (myDrafts || []).map((d) => ({
         id: d.id,
         type: d.type,
-        title: getDraftTitle(d.form_data),
+        title: d.blog_titel || getDraftTitle(d.form_data),
         status: d.status,
         updatedAt: d.updated_at,
       }));
@@ -292,7 +292,7 @@ router.get('/summary', async (req, res, next) => {
       // Recent publications for viewer
       const { data: pubDrafts } = await supabase
         .from('drafts')
-        .select('id, type, status, updated_at, form_data')
+        .select('id, type, status, updated_at, form_data, blog_titel')
         .in('status', ['published', 'actief'])
         .order('updated_at', { ascending: false })
         .limit(5);
@@ -300,7 +300,7 @@ router.get('/summary', async (req, res, next) => {
       roleExtras.recentPublications = (pubDrafts || []).map((d) => ({
         id: d.id,
         type: d.type,
-        title: getDraftTitle(d.form_data),
+        title: d.blog_titel || getDraftTitle(d.form_data),
         status: d.status,
         updatedAt: d.updated_at,
       }));
