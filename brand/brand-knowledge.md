@@ -39,7 +39,7 @@ Autoritair, overheersend, dwingend, wantrouwend, onbetrouwbaar.
 ### Aanspreekvorm
 - **Opdrachtgevers:** altijd u/uw.
 - **Kandidaten:** altijd je/jij.
-- **Genderneutraal:** geen 'hij' of 'zij', gebruik 'je', 'jou' of 'u'.
+- **Voor iedereen:** spreek de lezer aan met 'je' en 'jouw' (nooit 'u'), dan is de tekst vanzelf genderneutraal. Nooit één geslacht aannemen ('hij' of 'zij' alleen).
 
 ### Toon per kanaal
 | Kanaal | Toon |

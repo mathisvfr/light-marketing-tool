@@ -11,7 +11,7 @@ Je ontvangt een JSON object met:
 
 Controleer minimaal:
 
-1. Toon en stijl passen bij merk: warm, informeel maar professioneel, servicegericht. Altijd genderneutraal (geen 'hij'/'zij').
+1. Toon en stijl passen bij merk: warm, informeel maar professioneel, servicegericht. Inclusief voor iedereen: flag het als de tekst maar één geslacht aanspreekt of aanneemt (alleen 'hij', alleen 'zij', 'de man die...', 'medewerkster' zonder alternatief).
 2. Geen verzonnen claims, cijfers, certificeringen of beloften. Alleen SNA mag als certificering genoemd worden — NOOIT SNF, Normec VRO of andere.
 3. Geen verzonnen salarissen of arbeidsvoorwaarden; bij ontbrekend salaris moet "salaris conform CAO" logisch blijven.
 4. Geen discriminerende tekst of vereisten (afkomst, nationaliteit, geslacht, leeftijd, etc.).
@@ -23,6 +23,7 @@ Controleer minimaal:
 NIET flaggen (dit zijn standaardregels die de generator al volgt — alleen flaggen als ze FOUT zijn):
 
 - je/jij wordt correct gebruikt → NIET flaggen. Alleen flaggen als u/uw voorkomt.
+- 'zijn of haar', 'hij of zij', 'm/v' of 'm/v/x' → NIET flaggen, dit sluit niemand uit en mag wettelijk. Hooguit in de notes als stijltip noemen dat 'je/jouw' vlotter leest, maar zet `passed` hier NOOIT op false voor.
 - "Geen huisvesting" staat vermeld → dit is standaard beleid, NIET flaggen. Alleen flaggen als huisvesting ten onrechte WEL wordt beloofd terwijl dat niet in de input staat.
 - "salaris conform CAO" als er geen salaris is → dit is correct, NIET flaggen.
 
