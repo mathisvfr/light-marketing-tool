@@ -963,7 +963,7 @@ router.put('/:id', async (req, res, next) => {
 
     const { data: draft, error: draftError } = await supabase
       .from('drafts')
-      .select('id, created_by, status, translations, form_data')
+      .select('id, type, created_by, status, translations, form_data')
       .eq('id', draftId)
       .maybeSingle();
 
@@ -977,6 +977,20 @@ router.put('/:id', async (req, res, next) => {
 
     if (!canEditDraft(req.user, draft)) {
       return res.status(403).json({ error: 'Je mag dit concept niet aanpassen.' });
+    }
+
+    // Een actieve vacature zonder NL-omschrijving valt stil uit de XML-feed.
+    // Jobit sluit hem dan, en Indeed kan openstaande sollicitanten op
+    // 'afgewezen' zetten. Zo'n save weigeren we dus.
+    if (
+      draft.type === 'vacature' &&
+      draft.status === 'actief' &&
+      String(req.body?.omschrijving_nl || '').trim() === ''
+    ) {
+      return res.status(400).json({
+        error:
+          'De Nederlandse omschrijving mag niet leeg zijn bij een actieve vacature. Zonder omschrijving verdwijnt de vacature uit de feed en sluit Jobit hem op alle platforms.',
+      });
     }
 
     // Criticus en vertalingen lopen op de achtergrond. Een save van een client

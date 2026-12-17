@@ -378,3 +378,36 @@ test('20. form-data PATCH does not increment version', async () => {
   const stored = store.drafts.find((d) => d.id === draft.id);
   assert.equal(stored.version, 1);
 });
+
+test('21. PUT refuses an empty NL description on an active vacature (would drop out of the feed)', async () => {
+  client.setCookie(cookies.owner);
+  const id = 'd0000000-0000-0000-0000-000000000021';
+  seedDraft(store, { id, type: 'vacature', status: 'actief', created_by: USERS.owner.id, omschrijving_nl: 'Bestaande tekst' });
+
+  const empty = await client.request(`/api/drafts/${id}`, {
+    method: 'PUT',
+    body: { omschrijving_nl: '   ', functie_eisen: 'eisen' },
+  });
+  assert.equal(empty.status, 400);
+  const body = await empty.json();
+  assert.match(body.error, /omschrijving mag niet leeg zijn/);
+  assert.equal(store.drafts.find((d) => d.id === id).omschrijving_nl, 'Bestaande tekst');
+
+  const ok = await client.request(`/api/drafts/${id}`, {
+    method: 'PUT',
+    body: { omschrijving_nl: 'Nieuwe tekst' },
+  });
+  assert.equal(ok.status, 200);
+});
+
+test('22. PUT still allows an empty NL description on a non-active vacature draft', async () => {
+  client.setCookie(cookies.owner);
+  const id = 'd0000000-0000-0000-0000-000000000022';
+  seedDraft(store, { id, type: 'vacature', status: 'draft', created_by: USERS.owner.id, omschrijving_nl: 'Tekst' });
+
+  const response = await client.request(`/api/drafts/${id}`, {
+    method: 'PUT',
+    body: { omschrijving_nl: '' },
+  });
+  assert.equal(response.status, 200);
+});
